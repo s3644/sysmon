@@ -9,7 +9,7 @@
   color-scheme: light;
   --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
   --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
-  --s1: #2a78d6; --s2: #eb6834;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1a9a83;
   --seq-lo: #e4eefb; --seq-hi: #184f95;
   --good: #0ca30c; --warning: #fab219; --critical: #d03b3b; --good-ink: #006300;
 }
@@ -18,7 +18,7 @@
     color-scheme: dark;
     --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
     --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
-    --s1: #3987e5; --s2: #d95926;
+    --s1: #3987e5; --s2: #d95926; --s3: #2bb39a;
     --seq-lo: #1f2630; --seq-hi: #86b6ef; --good-ink: #0ca30c;
   }
 }
@@ -26,7 +26,7 @@
   color-scheme: dark;
   --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
   --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
-  --s1: #3987e5; --s2: #d95926;
+  --s1: #3987e5; --s2: #d95926; --s3: #2bb39a;
   --seq-lo: #1f2630; --seq-hi: #86b6ef; --good-ink: #0ca30c;
 }
 * { box-sizing: border-box; }
@@ -41,6 +41,19 @@ header.top h1 { font-size: 17px; margin: 0; font-weight: 650; }
 .seg button { border: 0; background: transparent; color: var(--ink-2); padding: 5px 10px; font: inherit; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--s1); }
 #conn { color: var(--muted); font-size: 12px; }
+[hidden] { display: none !important; }
+.tabs { display: flex; gap: 2px; flex-basis: 100%; margin: 0 0 -14px; overflow-x: auto; }
+.tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--ink-2); font: inherit;
+  padding: 6px 12px 8px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 650; border-bottom-color: var(--s1); }
+.tabs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.tabs .dot.up { background: var(--good); } .tabs .dot.connecting { background: var(--warning); } .tabs .dot.down { background: var(--critical); }
+#power { display: grid; gap: 16px; padding: 16px 16px 0; }
+#power:empty { display: none; }
+.meter-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .meter-body { grid-template-columns: 1fr; } }
+.meter-body .chart canvas { height: 150px; }
 main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); gap: 16px; padding: 16px; }
 .host { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
 .host-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
@@ -52,8 +65,21 @@ main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6
 .pill.up .dot { background: var(--good); }
 .pill.connecting .dot { background: var(--warning); }
 .pill.down .dot { background: var(--critical); }
+.online { color: var(--ink-2); font-size: 12px; margin-top: 4px; white-space: nowrap; }
 .err { color: var(--critical); font-size: 12px; margin-top: 4px; word-break: break-all; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin-bottom: 14px; }
+.tgroup { border: 1px solid var(--border); border-radius: 12px; padding: 8px; min-width: 0; }
+.tgroup .gh { display: flex; gap: 6px; align-items: baseline; margin: 0 2px 6px; font-size: 12px; min-width: 0; }
+.tgroup .gh b { font-weight: 650; color: var(--ink); }
+.tgroup .gh span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tgroup .gh .gbtn { margin-left: auto; padding: 1px 9px; font-size: 11px; flex: none; }
+.btn.primary { background: var(--s1); border-color: var(--s1); color: #fff; font-weight: 600; }
+.limrow { display: flex; gap: 8px; align-items: center; }
+.limrow input[type=range] { flex: 1; min-width: 0; padding: 0; accent-color: var(--s1); }
+.limrow input[type=number] { width: 84px; }
+.presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.tgroup .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); margin: 0; }
 .tile { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
 .tile .k { color: var(--ink-2); font-size: 12px; }
 .tile .v { font-size: 22px; font-weight: 650; line-height: 1.2; }
@@ -83,7 +109,47 @@ th { color: var(--muted); font-weight: 500; }
 td.r, th.r { text-align: right; }
 .tablewrap { overflow-x: auto; }
 .empty { color: var(--muted); font-size: 12px; }
-.stale { opacity: .55; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-2); }
+.badge.bad { border-color: var(--critical); color: var(--critical); font-weight: 600; }
+.badge.warn { border-color: var(--warning); color: var(--ink); }
+td.bad { color: var(--critical); font-weight: 600; }
+.stale > :not(.host-head) { opacity: .55; }  /* keep the Wake button readable */
+.pw { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+.pw:empty { display: none; }
+.btn { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: var(--ink-2); cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--ink-2); color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.danger { border-color: var(--critical); color: var(--critical); }
+.btn.danger.solid { background: var(--critical); color: #fff; font-weight: 600; }
+.pwmsg { color: var(--ink-2); font-size: 12px; margin-top: 4px; }
+details.tlog { border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin-top: 14px; }
+details.tlog > summary { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;
+  font-size: 13px; font-weight: 650; color: var(--ink); }
+details.tlog > summary::-webkit-details-marker { display: none; }
+details.tlog > summary::before { content: "▸"; color: var(--muted); width: 10px; }
+details.tlog[open] > summary::before { content: "▾"; }
+details.tlog > summary .sub { font-weight: 400; }
+.tlbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 10px 0 8px; }
+.tlog .chart canvas { height: 130px; }
+.tlog .chart.bars canvas { height: 170px; }
+#energy .tiles { margin-bottom: 4px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.tlog .daily { max-height: 280px; overflow: auto; margin-top: 4px; }
+.tlog .daily table { min-width: 600px; }
+.tlog td.warn { color: var(--ink); font-weight: 600; } .tlog td.warn::before { content: "▲ "; color: var(--warning); }
+dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink);
+  padding: 18px; width: min(420px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog h2 { margin: 0 0 6px; font-size: 17px; }
+dialog label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+dialog label[hidden] { display: none; }
+dialog input { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--page); color: var(--ink); }
+dialog .note { font-size: 12px; color: var(--ink-2); margin: 10px 0 0; }
+dialog .note.warn { color: var(--ink); border-left: 3px solid var(--warning); padding-left: 8px; }
+dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+dialog .actions .btn { font-size: 13px; padding: 6px 14px; }
 </style>
 </head>
 <body>
@@ -99,12 +165,41 @@ td.r, th.r { text-align: right; }
     <button class="seg" id="theme" style="padding:5px 10px;background:transparent;color:var(--ink-2);cursor:pointer;font:inherit" title="Toggle theme">◐</button>
     <span id="conn">connecting…</span>
   </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Machines" hidden></nav>
 </header>
+<section id="power" aria-label="Power"></section>
 <main id="hosts"></main>
+<dialog id="offdlg" aria-labelledby="offtitle">
+  <form id="offform">
+    <h2 id="offtitle"></h2>
+    <p class="note" id="offnow"></p>
+    <label id="offacct">DSM administrator account <input name="account" autocomplete="username"></label>
+    <label><span id="offpwlabel">sudo password</span> <input name="password" type="password" required autocomplete="current-password"></label>
+    <label id="offotp">2-step verification code (if the account uses it) <input name="otp" inputmode="numeric" autocomplete="one-time-code"></label>
+    <p class="note warn" id="offplain">This page is plain HTTP, so the password crosses your network unencrypted.</p>
+    <p class="note">The password is used once for this shutdown and is not stored.</p>
+    <p class="err" id="offerr" role="alert"></p>
+    <div class="actions"><button type="button" class="btn" id="offcancel">Cancel</button><button class="btn danger solid" id="offgo">Turn off</button></div>
+  </form>
+</dialog>
+<dialog id="limdlg" aria-labelledby="limtitle">
+  <form id="limform">
+    <h2 id="limtitle"></h2>
+    <p class="note" id="limnow"></p>
+    <label><span id="limlabel"></span>
+      <span class="limrow"><input type="range" name="range"><input type="number" name="value" class="num" step="any" required><span id="limunit"></span></span></label>
+    <div class="presets" id="limpresets"></div>
+    <label><span id="limpwlabel">sudo password</span> <input name="password" type="password" required autocomplete="current-password"></label>
+    <p class="note warn" id="limplain">This page is plain HTTP, so the password crosses your network unencrypted.</p>
+    <p class="note">The limit lasts until the machine restarts. The password is used once and not stored.</p>
+    <p class="err" id="limerr" role="alert"></p>
+    <div class="actions"><button type="button" class="btn" id="limcancel">Cancel</button><button class="btn primary" id="limgo">Apply</button></div>
+  </form>
+</dialog>
 
 <script>
 const KEEP = 3600;
-const st = { hosts: {}, range: 900, sort: "cpu" };
+const st = { hosts: {}, meters: {}, boot: null, range: 900, sort: "cpu" };
 try { st.range = +localStorage.getItem("sysmon.range") || 900; st.sort = localStorage.getItem("sysmon.sort") || "cpu";
   const t = localStorage.getItem("sysmon.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 
@@ -118,10 +213,6 @@ function fmtBytes(b) {
 }
 const fmtRate = b => fmtBytes(b) + "/s";
 const fmtPct = v => v == null ? "–" : v.toFixed(0) + "%";
-function fmtUptime(s) {
-  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
-}
 const level = p => p >= 95 ? "crit" : p >= 85 ? "warn" : "";
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -161,10 +252,13 @@ class Chart {
     for (const f of [0.5, 1]) {
       g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(L, Math.round(y(max * f)) + .5); g.lineTo(R, Math.round(y(max * f)) + .5); g.stroke();
     }
+    for (const m of this.opt.marks || []) if (m.v < max) {  // dashed threshold line, e.g. 85 °C
+      g.strokeStyle = css(m.color); g.setLineDash([4, 3]); g.beginPath(); g.moveTo(L, Math.round(y(m.v)) + .5); g.lineTo(R, Math.round(y(m.v)) + .5); g.stroke(); g.setLineDash([]);
+    }
     g.fillStyle = css("--muted"); g.textBaseline = "top";
     g.fillText(fmt(max), L + 2, T + 2);
     g.strokeStyle = css("--axis"); g.beginPath(); g.moveTo(L, B + .5); g.lineTo(R, B + .5); g.stroke();
-    g.textBaseline = "alphabetic"; g.fillText(`−${Math.round(this.range / 60)} min`, L + 2, H - 3);
+    g.textBaseline = "alphabetic"; g.fillText(this.opt.span ? this.opt.span(this.range) : `−${Math.round(this.range / 60)} min`, L + 2, H - 3);
     const nowTxt = "now"; g.fillText(nowTxt, R - g.measureText(nowTxt).width - 2, H - 3);
     g.lineWidth = 2; g.lineJoin = "round";
     series.forEach(s => {
@@ -186,7 +280,7 @@ class Chart {
       g.fillStyle = css("--surface"); g.beginPath(); g.arc(X, y(Math.min(v, max)), 5, 0, 7); g.fill();
       g.fillStyle = css(s.color); g.beginPath(); g.arc(X, y(Math.min(v, max)), 3.5, 0, 7); g.fill(); });
     const ago = Math.round(t1 - best.ts);
-    this.tip.innerHTML = `<div class="sub">${ago ? ago + " s ago" : "now"} · ${new Date(best.ts * 1000).toLocaleTimeString()}</div>` +
+    this.tip.innerHTML = `<div class="sub">${this.opt.when ? this.opt.when(best.ts) : `${ago ? ago + " s ago" : "now"} · ${new Date(best.ts * 1000).toLocaleTimeString()}`}</div>` +
       series.map(s => `<div class="num">${series.length > 1 ? esc(s.label) + ": " : ""}<b>${fmt(s.get(best))}</b></div>`).join("");
     this.tip.style.display = "block";
     const tw = this.tip.offsetWidth;
@@ -216,19 +310,32 @@ function buildHost(info) {
     <div class="host-head">
       <div><h2>${esc(info.label)}</h2><div class="sub" data-k="ident">${esc(info.target)}</div></div>
       <div style="text-align:right"><span class="pill" data-k="pill"><span class="dot"></span><span data-k="status"></span></span>
-      <div class="err" data-k="err"></div></div>
+      <div class="online num" data-k="online"></div>
+      <div class="err" data-k="err"></div>
+      <div class="pw" data-k="pw">${info.power && info.power.wake ? `<button class="btn" data-act="wake">Wake</button>` : ""}${info.power && info.power.sleep ? `<button class="btn" data-act="sleep">Sleep</button>` : ""}${info.power && info.power.off ? `<button class="btn danger" data-act="off">Turn off</button>` : ""}</div>
+      <div class="pwmsg" data-k="pwmsg"></div></div>
     </div>
-    <div class="tiles" data-k="tiles"></div>
+    <div class="groups" data-k="tiles"></div>
     <div class="charts">${chartDefs.map(c => `
       <div class="chart" data-c="${c.k}"><h3><span>${c.title}${c.series.length > 1 ? ` <span class="legend">${c.series.map(s => `<span style="--c:var(${s.color})">${s.label}</span>`).join("")}</span>` : ""}</span><span class="val num" data-v></span></h3>
       <canvas></canvas><div class="tip"></div></div>`).join("")}</div>
+    ${info.templog ? tlogHtml() : ""}
     <h3><span>CPU cores</span><span class="val num" data-k="load"></span></h3><div class="cores" data-k="cores"></div>
     <h3><span>Disks</span></h3><div data-k="disks"></div>
-    <h3><span>GPU processes</span></h3><div class="tablewrap" data-k="gprocs"></div>
-    <h3><span data-k="ptitle">Processes</span><span class="val num" data-k="nproc"></span></h3><div class="tablewrap" data-k="procs"></div>`;
+    <div data-k="nas"></div>
+    <div data-k="gsec"><h3><span>GPU processes</span></h3><div class="tablewrap" data-k="gprocs"></div></div>
+    <div data-k="psec"><h3><span data-k="ptitle">Processes</span><span class="val num" data-k="nproc"></span></h3><div class="tablewrap" data-k="procs"></div></div>`;
   document.getElementById("hosts").appendChild(el);
   const h = { info, el, history: [], last: null, charts: {} };
   chartDefs.forEach(c => { h.charts[c.k] = new Chart(el.querySelector(`[data-c="${c.k}"]`), c); });
+  if (info.templog) bindTlog(h);
+  el.querySelector('[data-k="tiles"]').addEventListener("click", e => {
+    const b = e.target.closest("[data-lim]"); if (b) openLimit(h, b.dataset.lim);
+  });
+  el.querySelector('[data-k="pw"]').addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    b.dataset.act === "wake" ? wake(h, b) : openOff(h, b.dataset.act);
+  });
   return h;
 }
 const q = (h, k) => h.el.querySelector(`[data-k="${k}"]`);
@@ -239,7 +346,136 @@ function setStatus(h) {
   q(h, "status").textContent = status === "up" ? "live" : status;
   q(h, "err").textContent = status === "down" ? error : "";
   h.el.classList.toggle("stale", status !== "up");
+  const w = h.el.querySelector('[data-act="wake"]'), o = h.el.querySelector('[data-act="off"]'), z = h.el.querySelector('[data-act="sleep"]');
+  if (z) z.disabled = status !== "up";
+  if (w) w.disabled = status === "up";
+  if (o) o.disabled = status !== "up";
+  renderOnline(h);
+  if (st.ready) syncTabs();
 }
+
+/* "Online 2 d 3 h" from the machine's own uptime (computers) or from when the monitor first saw it answer
+   (plug, UPS); "Offline 12 min" from when the monitor last got data. */
+const fmtSpan = s => { s = Math.max(0, s); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : "< 1 min"; };
+const fmtAt = t => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+function renderOnline(x) {
+  const el = q(x, "online"); if (!el) return;
+  const o = x.info.online || {}, now = Date.now() / 1000, status = x.info.status;
+  let text = "", tip = "";
+  if (status === "up") {
+    const boot = x.info.kind === "host" && o.boot, since = boot || o.up_since;
+    if (since) {
+      text = `Online ${fmtSpan(now - since)} · since ${fmtAt(since)}`;
+      tip = boot ? "time since the machine started (its own uptime)" : "time the monitor has seen it answering without a break";
+    }
+  } else if (o.last_up && (status === "down" || now - o.last_up > 120)) {  // not during a quick reconnect
+    text = `Offline ${fmtSpan(now - o.last_up)} · last seen ${fmtAt(o.last_up)}`;
+    tip = "time since the monitor last got data from it";
+  } else if (status === "down") {
+    text = "Not seen since the monitor started";
+  }
+  el.textContent = text; el.title = tip;
+}
+setInterval(() => { if (!document.hidden) Object.values(st.hosts).concat(Object.values(st.meters)).forEach(renderOnline); }, 20000);
+
+/* ---------- power control ---------- */
+async function powerPost(h, act, body) {
+  const res = await fetch(`/api/power/${h.info.id}/${act}`, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const out = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+  if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+  return out.message;
+}
+const pwNote = (h, t) => { q(h, "pwmsg").textContent = t ? `${t} · ${new Date().toLocaleTimeString()}` : ""; };
+async function wake(h, b) {
+  b.disabled = true;
+  try { pwNote(h, await powerPost(h, "wake")); } catch (e) { pwNote(h, "wake failed: " + e.message); }
+  setTimeout(() => setStatus(h), 3000);
+}
+const ldlg = document.getElementById("limdlg"), lform = document.getElementById("limform"), $ = id => document.getElementById(id);
+let lim = null;
+function openLimit(h, kind) {
+  const s = h.last; if (!s) return;
+  let min, max, step, val, unit, presets, now, index = 0;
+  if (kind === "cpu") {
+    const f = s.freq;
+    [min, max, step, val, unit] = [f.floor || 0.4, f.rated, 0.1, f.limit, "GHz"];
+    presets = [[`No limit (${max.toFixed(1)} GHz)`, max]];
+    now = `Now: limit ${f.limit.toFixed(1)} GHz, running at ${f.avg.toFixed(2)} GHz (fastest core ${f.max.toFixed(1)}). Cores rated lower than the limit keep their own maximum.`;
+  } else {
+    const g = s.gpus[0];
+    [min, max, step, val, unit, index] = [g.power_min, g.power_max, 5, g.power_limit, "W", g.index];
+    presets = g.power_default ? [[`Default (${g.power_default.toFixed(0)} W)`, g.power_default]] : [];
+    now = `Now: limit ${g.power_limit.toFixed(0)} W, drawing ${g.power == null ? "–" : g.power.toFixed(0)} W at ${g.util} % busy.`;
+  }
+  lim = { h, kind, min, max, index };
+  $("limtitle").textContent = `${kind === "cpu" ? "CPU speed limit" : "GPU power limit"} · ${h.info.label}`;
+  $("limnow").textContent = now;
+  $("limlabel").textContent = `${kind === "cpu" ? "Maximum clock" : "Power limit"} (${min} – ${max} ${unit})`;
+  $("limunit").textContent = unit;
+  for (const el of [lform.range, lform.value]) { el.min = min; el.max = max; el.value = val; }
+  lform.range.step = step;
+  $("limpresets").innerHTML = presets.map(([t, v]) => `<button type="button" class="btn" data-v="${v}">${esc(t)}</button>`).join("");
+  $("limpwlabel").textContent = `sudo password on ${s.host}`;
+  $("limplain").hidden = location.protocol === "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  $("limerr").textContent = "";
+  ldlg.showModal(); lform.password.focus();
+}
+lform.range.addEventListener("input", () => { lform.value.value = lform.range.value; });
+lform.value.addEventListener("input", () => { lform.range.value = lform.value.value; });
+$("limpresets").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) lform.value.value = lform.range.value = b.dataset.v; });
+ldlg.addEventListener("close", () => { lform.password.value = ""; lim = null; });
+$("limcancel").addEventListener("click", () => ldlg.close());
+lform.addEventListener("submit", async e => {
+  e.preventDefault();
+  const L = lim, go = $("limgo"); if (!L) return;
+  const v = +lform.value.value;
+  if (!(v >= L.min && v <= L.max)) { $("limerr").textContent = `Choose a value from ${L.min} to ${L.max}.`; return; }
+  const body = L.kind === "cpu" ? { ghz: v >= L.max ? null : v } : { watts: v, index: L.index };
+  go.disabled = true; go.textContent = "Applying…"; $("limerr").textContent = "";
+  try {
+    const msg = await powerPost(L.h, L.kind, { ...body, password: lform.password.value });
+    ldlg.close(); pwNote(L.h, msg);
+  } catch (err) {
+    $("limerr").textContent = err.message; lform.password.value = ""; lform.password.focus();
+  } finally { go.disabled = false; go.textContent = "Apply"; }
+});
+
+const dlg = document.getElementById("offdlg"), form = document.getElementById("offform");
+let offHost = null, offAct = "off";
+const OFF_TEXT = { off: ["Turn off", "Turning off…", "Running jobs will be stopped."],
+                   sleep: ["Sleep", "Going to sleep…", "Running jobs pause; services stop answering until it wakes. Wake it with the Wake button."] };
+function openOff(h, act = "off") {
+  offHost = h; offAct = act;
+  const dsm = act === "off" && h.info.power.off === "dsm", s = h.last, [verb, , what] = OFF_TEXT[act];
+  document.getElementById("offtitle").textContent = act === "sleep" ? `Put ${h.info.label} to sleep?` : `Turn off ${h.info.label}?`;
+  const go = document.getElementById("offgo"); go.textContent = verb; go.classList.toggle("danger", act === "off"); go.classList.toggle("primary", act !== "off");
+  const g = s && s.gpus && s.gpus.length ? ` · GPU ${Math.max(...s.gpus.map(x => x.util))} %` : "";
+  const top = s && s.procs_cpu && s.procs_cpu[0] ? ` · top process: ${s.procs_cpu[0].name}` : "";
+  document.getElementById("offnow").textContent = s ? `Now: CPU ${Math.round(s.cpu)} %${g}${top}. ${what}` : "";
+  document.getElementById("offpwlabel").textContent = dsm ? "Password" : `sudo password for ${h.info.target}`;
+  document.getElementById("offacct").hidden = document.getElementById("offotp").hidden = !dsm;
+  form.account.required = dsm;
+  document.getElementById("offplain").hidden = location.protocol === "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  document.getElementById("offerr").textContent = "";
+  dlg.showModal();
+  (dsm && !form.account.value ? form.account : form.password).focus();
+}
+dlg.addEventListener("close", () => { form.password.value = ""; form.otp.value = ""; offHost = null; });
+document.getElementById("offcancel").addEventListener("click", () => dlg.close());
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const h = offHost, act = offAct, go = document.getElementById("offgo"); if (!h) return;
+  go.disabled = true; go.textContent = OFF_TEXT[act][1]; document.getElementById("offerr").textContent = "";
+  try {
+    const msg = await powerPost(h, act, { password: form.password.value, account: form.account.value, otp: form.otp.value });
+    dlg.close(); pwNote(h, msg);
+  } catch (err) {
+    document.getElementById("offerr").textContent = err.message;
+    form.password.value = ""; form.password.focus();
+  } finally { go.disabled = false; go.textContent = OFF_TEXT[act][0]; }
+});
 
 // busy=true: full utilisation is the goal (CPU/GPU), so no warning colour
 function tile(k, v, d, p, busy) {
@@ -249,27 +485,44 @@ function tile(k, v, d, p, busy) {
 
 function renderHost(h) {
   const s = h.last; if (!s) return;
-  q(h, "ident").textContent = `${s.host} · ${s.cpu_model} · ${s.ncpu} threads · up ${fmtUptime(s.uptime)}`;
-  const m = s.mem, mp = 100 * m.used / m.total, g = s.gpus[0];
-  let t = tile("CPU", fmtPct(s.cpu), `load ${s.load.map(x => x.toFixed(1)).join(" ")}`, s.cpu, true);
-  t += tile("RAM", `${fmtGiB(m.used)}<span class="sub"> / ${fmtGiB(m.total)} GiB</span>`,
-    `avail ${fmtGiB(m.avail)} · swap ${fmtGiB(m.swap_used)}`, mp);
+  // a NAS reports its model as cpu_model, so keep that in the card header
+  q(h, "ident").textContent = `${s.host}${s.nas ? ` · ${s.cpu_model}` : ""}`;
+  const m = s.mem, mp = 100 * m.used / m.total, g = s.gpus[0], f = s.freq;
+  const temp = (k, v) => v == null ? "" : tile(k, v.toFixed(0) + " °C", v >= 95 ? "very hot" : v >= 85 ? "hot" : "", v);
+  const group = (name, info, tiles, btn = "") => tiles ? `<div class="tgroup"><div class="gh"><b>${name}</b><span title="${esc(info)}">${esc(info)}</span>${btn}</div><div class="tiles">${tiles}</div></div>` : "";
+  const limBtn = (kind, ok) => ok && h.info.power && h.info.power.limits ? `<button class="btn gbtn" data-lim="${kind}">Limit</button>` : "";
+
+  let cpu = tile("Usage", fmtPct(s.cpu), `load ${s.load.map(x => x.toFixed(1)).join(" ")}`, s.cpu, true);
+  const capped = f && f.limit != null && f.rated && f.limit < f.rated - 0.05;
+  if (f) cpu += tile("Clock", f.avg.toFixed(2) + " GHz", capped ? `limited to ${f.limit.toFixed(1)} GHz`
+    : `peak ${f.max.toFixed(1)}` + (f.rated ? ` · max ${f.rated.toFixed(1)} GHz` : " GHz"),
+    f.rated ? 100 * f.avg / f.rated : null, true);
+  cpu += temp("Temperature", s.temp.cpu);
+  let html = group("CPU", s.nas ? `${s.ncpu} threads` : `${s.cpu_model} · ${s.ncpu} threads`, cpu, limBtn("cpu", f && f.limit != null));
+
   if (g) {
-    t += tile("GPU", fmtPct(g.util), g.name.replace("NVIDIA ", "") + (g.clock ? ` · ${g.clock} MHz` : ""), g.util, true);
-    t += g.mem_total
+    let gt = tile("Usage", fmtPct(g.util), g.clock ? `clock ${(g.clock / 1000).toFixed(2)} GHz` : "", g.util, true);
+    gt += temp("Temperature", g.temp);
+    gt += g.mem_total
       ? tile("VRAM", `${fmtGiB(g.mem_used)}<span class="sub"> / ${fmtGiB(g.mem_total)} GiB</span>`, `${g.procs.length} process${g.procs.length === 1 ? "" : "es"}`, 100 * g.mem_used / g.mem_total)
       : tile("VRAM", "unified", `shares RAM · GPU apps ${fmtBytes(g.procs.reduce((a, p) => a + (p.mem || 0), 0))}`, null);
-    t += tile("GPU power", g.power == null ? "–" : g.power.toFixed(0) + " W", g.power_limit ? `limit ${g.power_limit.toFixed(0)} W` : "no limit reported",
+    gt += tile("Power", g.power == null ? "–" : g.power.toFixed(0) + " W", g.power_limit ? `limit ${g.power_limit.toFixed(0)} W` + (g.power_default && g.power_default - g.power_limit > 1 ? " (capped)" : "") : "no limit reported",
       g.power_limit ? 100 * g.power / g.power_limit : null);
+    html += group("GPU", (s.gpus.length > 1 ? `${s.gpus.length}× ` : "") + g.name.replace("NVIDIA ", ""), gt,
+      limBtn("gpu", g.power_min != null && g.power_max != null));
   }
-  const temps = [["CPU", s.temp.cpu], ["GPU", g && g.temp], ["NVMe", s.temp.nvme]].filter(x => x[1] != null);
-  if (temps.length) {
-    const hot = Math.max(...temps.map(x => x[1]));
-    t += tile("Temperature", hot.toFixed(0) + " °C", temps.map(([k, v]) => `${k} ${v.toFixed(0)}°`).join(" · "), null);
-  }
-  q(h, "tiles").innerHTML = t;
+
+  let sys = tile("RAM", `${fmtGiB(m.used)}<span class="sub"> / ${fmtGiB(m.total)} GiB</span>`,
+    `avail ${fmtGiB(m.avail)} · swap ${fmtGiB(m.swap_used)}`, mp);
+  sys += temp("NVMe temp", s.temp.nvme) + temp("System temp", s.temp.system) + temp("Disk temp", s.temp.disk);
+  html += group("Memory & system", "", sys);
+  q(h, "tiles").innerHTML = html;
 
   const now = s.ts;
+  ["gpu", "gpow"].forEach(k => { h.charts[k].el.style.display = g ? "" : "none"; });
+  q(h, "gsec").style.display = g ? "" : "none";
+  q(h, "psec").style.display = s.procs_cpu.length ? "" : "none";
+  q(h, "nas").innerHTML = s.nas ? nasHtml(s.nas) : "";
   chartDefs.forEach(c => {
     const ch = h.charts[c.k];
     ch.opt.max = c.maxFn ? c.maxFn(h) : c.max;
@@ -302,26 +555,374 @@ function renderHost(h) {
       `<td class="r num">${fmtBytes(p.rss)}</td><td title="${esc(p.cmd)}">${esc(p.cmd)}</td></tr>`).join("") + `</table>`;
 }
 
+function nasHtml(n) {
+  const badge = (label, val) => `<span class="badge ${val === "Normal" ? "" : "bad"}">${val === "Normal" ? "✓" : "⚠"} ${label}: ${esc(val)}</span>`;
+  let out = `<h3><span>NAS health</span></h3><div class="badges">${badge("System", n.system)}${badge("Power", n.power)}` +
+    `${badge("System fan", n.system_fan)}${badge("CPU fan", n.cpu_fan)}` +
+    (n.update_available ? `<span class="badge warn">DSM update available</span>` : "") + `</div>`;
+  if (n.raids && n.raids.length)
+    out += `<div class="tablewrap"><table><colgroup><col><col style="width:110px"><col style="width:170px"></colgroup>` +
+      `<tr><th>Pool / volume</th><th>Status</th><th class="r">Size</th></tr>` +
+      n.raids.map(r => `<tr><td>${esc(r.name)}</td><td class="${r.status === "Normal" ? "" : "bad"}">${r.status === "Normal" ? "" : "⚠ "}${esc(r.status)}</td>` +
+        `<td class="r num">${fmtBytes(r.total)}</td></tr>`).join("") + `</table></div>`;
+  if (n.drives && n.drives.length)
+    out += `<div class="tablewrap" style="margin-top:8px"><table><colgroup><col style="width:96px"><col><col style="width:78px"><col style="width:54px"><col style="width:96px"></colgroup>` +
+      `<tr><th>Drive</th><th>Model</th><th>Role</th><th class="r">Temp</th><th>Health</th></tr>` +
+      n.drives.map(d => {
+        const ok = d.status === "Normal" && (d.health == null || d.health === "Normal");
+        const health = d.health && d.health !== "Normal" ? d.health : d.status;
+        return `<tr><td>${esc(d.name)}</td><td title="${esc(d.model)}">${esc(d.model)}</td><td>${esc(d.role || "")}</td>` +
+          `<td class="r num">${d.temp > 0 ? d.temp + "°" : "–"}</td><td class="${ok ? "" : "bad"}">${ok ? "" : "⚠ "}${esc(health)}` +
+          `${d.life != null ? ` · ${d.life}% life` : ""}</td></tr>`;
+      }).join("") + `</table></div>`;
+  return out;
+}
+
+/* ---------- saved temperature log (daily CSV files on the server; templog= in hosts.conf) ---------- */
+const TL_RANGES = [[86400, "24 h"], [604800, "7 days"], [2592000, "30 days"]];
+try { st.tlr = +localStorage.getItem("sysmon.tlr") || 86400; } catch (e) { st.tlr = 86400; }
+const fmtC = v => v == null ? "–" : v.toFixed(0) + " °C";
+const fmtDur = s => s < 60 ? (s ? "< 1 min" : "never") : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
+const fmtWhen = (t, withTime = true) => new Date(t * 1000).toLocaleString([], withTime ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" } : { month: "short", day: "numeric" });
+const tlSpan = r => "−" + TL_RANGES.find(x => x[0] === r)?.[1];
+const tlDefs = {
+  tltemp: { series: [{ label: "CPU", color: "--s1", get: d => d.cpu }, { label: "GPU", color: "--s2", get: d => d.gpu }], max: 100, fmt: fmtC,
+            marks: [{ v: 85, color: "--warning" }], span: tlSpan },
+  tlpow: { series: [{ label: "CPU", color: "--s1", get: d => d.cpu_w }, { label: "GPU", color: "--s2", get: d => d.gpu_w }], fmt: v => fmtW(v), span: tlSpan },
+};
+
+function tlogHtml() {
+  const legend = (a, b) => `<span class="legend"><span style="--c:var(--s1)">${a}</span><span style="--c:var(--s2)">${b}</span></span>`;
+  return `<details class="tlog" data-k="tlog"><summary>Temperature log <span class="sub">saved every 5 s, last 30 days</span></summary>
+    <div class="tlbar"><div class="seg" data-k="tlrange" role="group" aria-label="Log range">${TL_RANGES.map(([r, l]) => `<button data-r="${r}">${l}</button>`).join("")}</div>
+      <span class="sub num" data-k="tlmsg">loading…</span></div>
+    <div class="badges" data-k="tlsum"></div>
+    <div class="charts">
+      <div class="chart" data-c="tltemp"><h3><span><span data-k="tlttl">Temperature</span> ${legend("CPU hottest core", "GPU")}</span><span class="val num" data-v></span></h3><canvas></canvas><div class="tip"></div></div>
+      <div class="chart" data-c="tlpow"><h3><span>Power ${legend("CPU package", "GPU")}</span><span class="val num" data-v></span></h3><canvas></canvas><div class="tip"></div></div>
+    </div>
+    <div data-k="tldaily"></div></details>`;
+}
+
+function bindTlog(h) {
+  const d = q(h, "tlog"), seg = q(h, "tlrange");
+  h.tlCharts = {};
+  for (const k in tlDefs) h.tlCharts[k] = new Chart(h.el.querySelector(`[data-c="${k}"]`), Object.assign({}, tlDefs[k]));
+  const sync = () => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === st.tlr)));
+  sync();
+  seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    st.tlr = +b.dataset.r; try { localStorage.setItem("sysmon.tlr", st.tlr); } catch (err) {}
+    Object.values(st.hosts).forEach(x => { if (x.tlCharts) { x.el.querySelectorAll('[data-k="tlrange"] button').forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === st.tlr))); loadTlog(x); } });
+  });
+  try { d.open = localStorage.getItem("sysmon.tlopen") === "1"; } catch (e) {}
+  d.addEventListener("toggle", () => { try { localStorage.setItem("sysmon.tlopen", d.open ? "1" : "0"); } catch (e) {} loadTlog(h); });
+}
+
+async function loadTlog(h) {
+  const d = q(h, "tlog"); if (!d || !d.open) return;
+  try {
+    const res = await fetch(`/api/templog/${h.info.id}?range=${st.tlr}`), j = await res.json();
+    if (!res.ok) throw new Error(j.error || res.status);
+    h.tl = j; h.tlAt = Date.now(); renderTlog(h);
+  } catch (e) { q(h, "tlmsg").textContent = "cannot read the log: " + e.message; }
+}
+
+function renderTlog(h) {
+  const r = h.tl, d = q(h, "tlog"); if (!r || !d || !d.open) return;
+  const step = r.step / 60, per = step >= 60 ? `${step / 60} h` : `${step} min`;
+  q(h, "tlttl").textContent = `Temperature (peak per ${per})`;
+  if (!r.summary) {
+    q(h, "tlmsg").textContent = r.dir_ok ? "no log entries in this range" : "log folder not found";
+    q(h, "tlsum").innerHTML = q(h, "tldaily").innerHTML = ""; return;
+  }
+  const s = r.summary, now = Date.now() / 1000;
+  q(h, "tlmsg").textContent = `covers ${(s.covered / 3600).toFixed(s.covered < 36000 ? 1 : 0)} h of ${r.range / 3600} h · updated ${new Date(h.tlAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  const lv = v => v == null ? "" : v >= 95 ? "bad" : v >= s.hot ? "warn" : "";
+  const thr = s.thr_core + s.thr_pkg;
+  q(h, "tlsum").innerHTML =
+    `<span class="badge ${lv(s.cpu.max)}">CPU peak ${fmtC(s.cpu.max)} · ${fmtWhen(s.cpu.at)}</span>` +
+    `<span class="badge ${lv(s.gpu.max)}">GPU peak ${fmtC(s.gpu.max)} · ${fmtWhen(s.gpu.at)}</span>` +
+    `<span class="badge ${s.cpu_hot ? "warn" : ""}">CPU ≥ ${s.hot} °C: ${fmtDur(s.cpu_hot)}</span>` +
+    `<span class="badge ${s.gpu_hot ? "warn" : ""}">GPU ≥ ${s.hot} °C: ${fmtDur(s.gpu_hot)}</span>` +
+    `<span class="badge ${thr ? "bad" : ""}" title="increase of the kernel's thermal_throttle counters (core ${s.thr_core.toLocaleString()}, package ${s.thr_pkg.toLocaleString()})">CPU heat throttling: ${thr ? thr.toLocaleString() + " events" : "none"}</span>` +
+    (s.gpu_w.max != null ? `<span class="badge">GPU peak power ${fmtW(s.gpu_w.max)}</span>` : "");
+  const peak = Math.max(100, ...r.points.map(p => Math.max(p.cpu || 0, p.gpu || 0)));
+  const when = t => `${fmtWhen(t - r.step / 2)} – ${new Date((t + r.step / 2) * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · peak`;
+  for (const k in h.tlCharts) {
+    const ch = h.tlCharts[k];
+    if (k === "tltemp") ch.opt.max = Math.ceil(peak / 10) * 10;
+    ch.opt.when = when;
+    ch.set(r.points, now, r.range, r.step * 2.5);
+    const last = r.points[r.points.length - 1];
+    ch.el.querySelector("[data-v]").textContent = last ? ch.opt.series.map(x => ch.opt.fmt(x.get(last))).join(" / ") : "";
+  }
+  q(h, "tldaily").innerHTML = r.range <= 86400 ? "" :
+    `<h3><span>By day</span><span class="val sub">peak / average</span></h3><div class="daily tablewrap"><table>` +
+    `<colgroup><col style="width:70px"><col><col><col><col><col></colgroup>` +
+    `<tr><th>Day</th><th class="r">CPU</th><th class="r">GPU</th><th class="r">GPU W</th><th class="r">CPU ≥ ${s.hot} °C</th><th class="r">Throttle</th></tr>` +
+    r.daily.map(x => `<tr><td>${fmtWhen(new Date(x.day + "T12:00:00").getTime() / 1000, false)}</td>` +
+      `<td class="r num ${lv(x.cpu)}">${fmtC(x.cpu)} / ${fmtC(x.cpu_avg)}</td><td class="r num ${lv(x.gpu)}">${fmtC(x.gpu)} / ${fmtC(x.gpu_avg)}</td>` +
+      `<td class="r num">${fmtW(x.gpu_w)}</td><td class="r num ${x.cpu_hot ? "warn" : ""}">${x.cpu_hot ? fmtDur(x.cpu_hot) : "–"}</td>` +
+      `<td class="r num ${x.thr ? "bad" : ""}">${x.thr ? x.thr.toLocaleString() : "–"}</td></tr>`).join("") + `</table></div>`;
+}
+setInterval(() => { if (!document.hidden) Object.values(st.hosts).forEach(h => { if (h.tlCharts) loadTlog(h); }); }, 60000);
+
+/* ---------- power meters: smart plug (Tuya, LAN or cloud) or UPS (NUT) ---------- */
+const fmtW = v => v == null ? "–" : v.toFixed(v < 10 ? 1 : 0) + " W";
+const meterChart = { k: "power", series: [{ color: "--s1", get: d => d.power }], fmt: fmtW };
+const upsChart = { k: "load", series: [{ color: "--s1", get: d => d.load }], max: 100, fmt: fmtPct };
+
+function buildMeter(info) {
+  const el = document.createElement("section");
+  el.className = "host"; el.id = info.id;
+  el.innerHTML = `
+    <div class="host-head">
+      <div><h2>${esc(info.label)}</h2><div class="sub" data-k="ident"></div></div>
+      <div style="text-align:right"><span class="pill" data-k="pill"><span class="dot"></span><span data-k="status"></span></span>
+      <div class="online num" data-k="online"></div>
+      <div class="err" data-k="err"></div></div>
+    </div>
+    <div class="meter-body">
+      <div class="tiles" data-k="tiles" style="margin:0"></div>
+      <div class="chart" data-c="power"><h3><span>${info.type === "nut" ? "UPS load" : "Power"}</span><span class="val num" data-v></span></h3><canvas></canvas><div class="tip"></div></div>
+    </div>`;
+  document.getElementById("power").appendChild(el);
+  const m = { info, el, history: [], last: null, recv: Date.now() };
+  m.chart = new Chart(el.querySelector('[data-c="power"]'), Object.assign({}, info.type === "nut" ? upsChart : meterChart));
+  return m;
+}
+
+function renderMeter(m) {
+  const r = m.last, i = m.info;
+  const ago = Math.round((Date.now() - m.recv) / 1000);
+  q(m, "ident").textContent = `${{ nut: "UPS via NUT", "tuya-local": "Tuya plug on the LAN", "tuya-cloud": "Tuya Cloud" }[i.type] || i.type} · every ${i.interval} s` +
+    (r ? ` · updated ${ago} s ago` : " · waiting for first reading");
+  if (!r) return;
+  if (i.type === "nut") return renderUPS(m);
+  const gpus = Object.values(st.hosts).filter(h => h.info.status === "up" && h.last)
+    .reduce((a, h) => a + h.last.gpus.reduce((b, g) => b + (g.power || 0), 0), 0);
+  const since = new Date(i.since * 1000);
+  let t = tile("Power now", fmtW(r.power), r.online === false ? "plug offline" : "UPS input", null);
+  t += tile("Voltage", r.voltage == null ? "–" : r.voltage.toFixed(0) + " V", "mains", null);
+  t += tile("Current", r.current == null ? "–" : r.current.toFixed(2) + " A", "", null);
+  const et = st.energy && st.energy.today[i.label], em = st.energy && st.energy.month[i.label];
+  t += et != null ? tile("Energy today", et.toFixed(2) + " kWh", `this month ${em.toFixed(1)} kWh` + costTxt(em, " · "), null)
+    : tile("Energy", (r.energy_kwh || 0).toFixed(2) + " kWh",
+      `since ${since.toLocaleDateString([], { month: "short", day: "numeric" })} ${since.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, null);
+  if (r.power) {
+    t += tile("GPUs now", fmtW(gpus), `${Math.round(100 * gpus / r.power)}% of total (nvidia-smi)`, Math.min(100, 100 * gpus / r.power), true);
+    t += tile("Everything else", fmtW(Math.max(0, r.power - gpus)), "CPUs, NAS, switch, UPS losses", null);
+  }
+  q(m, "tiles").innerHTML = t;
+  // server clock of the last reading plus time since it arrived, so the line scrolls between polls
+  m.chart.set(m.history, r.ts + (Date.now() - m.recv) / 1000, st.range, Math.max(15, 3 * i.interval));
+  m.chart.el.querySelector("[data-v]").textContent = fmtW(r.power);
+}
+
+function renderUPS(m) {
+  const r = m.last, i = m.info;
+  let t = tile("Status", r.on_battery ? "⚠ On battery" : r.alarm ? "⚠ Alarm" : "On mains", r.alarm ? r.status_text : `ups.status ${r.status}`, null);
+  t += tile("Battery", fmtPct(r.charge), r.runtime ? `≈ ${Math.round(r.runtime / 60)} min runtime` : "runtime not reported",
+    r.charge == null ? null : 100 - r.charge);  // meter shows charge used, so a draining battery turns amber/red
+  t += tile("Load", fmtPct(r.load), r.power != null ? `≈ ${fmtW(r.power)}${r.power_estimated ? " (load × rated W)" : ""}` : "set nominal_watts for W", r.load);
+  t += tile("Input", r.input_voltage == null ? "–" : r.input_voltage.toFixed(0) + " V", r.frequency ? `${r.frequency} Hz` : "", null);
+  t += tile("Output", r.output_voltage == null ? "–" : r.output_voltage.toFixed(0) + " V", "", null);
+  if (r.temperature != null) t += tile("UPS temp", r.temperature.toFixed(0) + " °C", "", null);
+  q(m, "tiles").innerHTML = t;
+  m.chart.set(m.history, r.ts + (Date.now() - m.recv) / 1000, st.range, Math.max(15, 3 * i.interval));
+  m.chart.el.querySelector("[data-v]").textContent = fmtPct(r.load);
+  document.title = r.alarm ? `⚠ UPS ${r.status_text} – Lab Resource Monitor` : "Lab Resource Monitor";
+}
+
+/* ---------- saved energy log (run/energy on the server) ---------- */
+const E_RANGES = [[86400, "24 h"], [604800, "7 days"], [2592000, "30 days"], [31536000, "12 months"]];
+try { st.er = +localStorage.getItem("sysmon.er") || 86400; } catch (e) { st.er = 86400; }
+const E_COLORS = ["--s1", "--s2", "--s3", "--warning"];
+const fmtKwh = v => v == null ? "–" : v >= 100 ? v.toFixed(0) + " kWh" : v >= 10 ? v.toFixed(1) + " kWh" : v.toFixed(2) + " kWh";
+const costTxt = (kwh, pre = "") => st.energy && st.energy.price && kwh != null ? `${pre}≈ ${(kwh * st.energy.price).toFixed(kwh * st.energy.price < 10 ? 1 : 0)} ${esc(st.energy.currency)}` : "";
+const pad2 = n => String(n).padStart(2, "0");
+const slotTs = k => Date.parse(k.length === 7 ? k + "-01T00:00" : k.length === 10 ? k + "T00:00" : k.replace(" ", "T") + ":00") / 1000;
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+/* every bar slot of the range, so a young log still shows the whole period */
+function eSlots(group, range) {
+  const now = new Date(), out = [];
+  if (group === "hour") for (let k = 23; k >= 0; k--) { const d = new Date(now - k * 3600e3); out.push({ key: `${ymd(d)} ${pad2(d.getHours())}`, label: `${pad2(d.getHours())}:00`, long: `${d.toLocaleDateString([], { month: "short", day: "numeric" })}, ${pad2(d.getHours())}:00–${pad2((d.getHours() + 1) % 24)}:00` }); }
+  else if (group === "day") for (let k = range / 86400 - 1; k >= 0; k--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k); out.push({ key: ymd(d), label: d.toLocaleDateString([], { month: "short", day: "numeric" }), long: d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) }); }
+  else for (let k = 11; k >= 0; k--) { const d = new Date(now.getFullYear(), now.getMonth() - k, 1); out.push({ key: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`, label: d.toLocaleDateString([], { month: "short" }), long: d.toLocaleDateString([], { month: "long", year: "numeric" }) }); }
+  return out;
+}
+
+/* grouped bar chart, kWh per slot */
+class Bars {
+  constructor(el) {
+    this.el = el; this.canvas = el.querySelector("canvas"); this.tip = el.querySelector(".tip"); this.hover = null;
+    this.canvas.addEventListener("mousemove", e => { this.hover = e.offsetX; this.draw(); });
+    this.canvas.addEventListener("mouseleave", () => { this.hover = null; this.draw(); });
+  }
+  set(slots, series) { this.slots = slots; this.series = series; this.draw(); }
+  draw() {
+    const c = this.canvas, dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+    if (!W || !this.slots) return;
+    if (c.width !== W * dpr || c.height !== H * dpr) { c.width = W * dpr; c.height = H * dpr; }
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const { slots, series } = this, L = 0, R = W, T = 6, B = H - 16;
+    let m = 0; for (const sl of slots) for (const s of series) m = Math.max(m, (sl.wh[s.key] || 0) / 1000);
+    const max = niceMax(m || 0.1), y = v => B - v / max * (B - T), gw = (R - L) / slots.length;
+    const hi = this.hover == null ? -1 : Math.min(slots.length - 1, Math.floor((this.hover - L) / gw));
+    g.font = "10px system-ui, sans-serif"; g.lineWidth = 1;
+    if (hi >= 0) { g.fillStyle = css("--grid"); g.globalAlpha = .5; g.fillRect(L + hi * gw, T, gw, B - T); g.globalAlpha = 1; }
+    for (const f of [0.5, 1]) { g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(L, Math.round(y(max * f)) + .5); g.lineTo(R, Math.round(y(max * f)) + .5); g.stroke(); }
+    const inner = Math.max(1, gw * 0.78), bw = inner / series.length;
+    slots.forEach((sl, i) => series.forEach((s, j) => {
+      const v = (sl.wh[s.key] || 0) / 1000; if (!v) return;
+      g.fillStyle = css(s.color); const x0 = L + i * gw + (gw - inner) / 2 + j * bw, top = Math.min(y(v), B - 1);
+      g.fillRect(x0, top, Math.max(1, bw - (bw > 3 ? 1 : 0)), B - top);
+    }));
+    g.strokeStyle = css("--axis"); g.beginPath(); g.moveTo(L, B + .5); g.lineTo(R, B + .5); g.stroke();
+    g.fillStyle = css("--muted"); g.textBaseline = "top"; g.fillText(fmtKwh(max), L + 2, T + 2);
+    g.textBaseline = "alphabetic";  // a few slot labels along the bottom, never overlapping
+    const every = Math.ceil(slots.length / Math.max(1, Math.floor(W / 56)));
+    slots.forEach((sl, i) => { if ((slots.length - 1 - i) % every) return;
+      const tw = g.measureText(sl.label).width, x = Math.max(0, Math.min(W - tw, L + i * gw + gw / 2 - tw / 2)); g.fillText(sl.label, x, H - 3); });
+    if (hi < 0) { this.tip.style.display = "none"; return; }
+    const sl = slots[hi];
+    this.tip.innerHTML = `<div class="sub">${esc(sl.long)}</div>` + series.map(s => `<div class="num">${esc(s.short)}: <b>${fmtKwh((sl.wh[s.key] || 0) / 1000)}</b>${s.kind === "meter" ? costTxt((sl.wh[s.key] || 0) / 1000, " ") : ""}</div>`).join("");
+    this.tip.style.display = "block";
+    const tw = this.tip.offsetWidth, X = L + hi * gw + gw / 2;
+    this.tip.style.left = Math.max(0, Math.min(W - tw, X + 12 > W - tw ? X - tw - 12 : X + 12)) + "px"; this.tip.style.top = "22px";
+  }
+}
+
+function buildEnergy() {
+  const el = document.createElement("section");
+  el.className = "host"; el.id = "energy";
+  el.innerHTML = `
+    <div class="host-head"><div><h2>Energy log</h2><div class="sub" data-k="ident">energy from the power readings, saved in 5-minute totals</div></div></div>
+    <div class="tiles" data-k="etiles"><div class="empty">waiting for the first readings…</div></div>
+    <details class="tlog" data-k="elog"><summary>Energy history <span class="sub">kWh per hour, day or month</span></summary>
+      <div class="tlbar"><div class="seg" data-k="erange" role="group" aria-label="Energy range">${E_RANGES.map(([r, l]) => `<button data-r="${r}">${l}</button>`).join("")}</div>
+        <span class="sub num" data-k="emsg"></span></div>
+      <div class="badges" data-k="esum"></div>
+      <div class="chart bars" data-c="ebars"><h3><span><span data-k="ettl">Energy</span> <span class="legend" data-k="elegend"></span></span></h3><canvas></canvas><div class="tip"></div></div>
+      <div data-k="etable"></div></details>`;
+  document.getElementById("power").appendChild(el);
+  const e = { el, bars: new Bars(el.querySelector('[data-c="ebars"]')) };
+  const seg = q(e, "erange"), d = q(e, "elog");
+  const sync = () => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === st.er)));
+  sync();
+  seg.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return;
+    st.er = +b.dataset.r; sync(); try { localStorage.setItem("sysmon.er", st.er); } catch (err) {} loadEnergy(); });
+  try { d.open = localStorage.getItem("sysmon.eopen") === "1"; } catch (err) {}
+  d.addEventListener("toggle", () => { try { localStorage.setItem("sysmon.eopen", d.open ? "1" : "0"); } catch (err) {} renderEnergy(); });
+  return e;
+}
+
+async function loadEnergy() {
+  if (!st.ecard) return;
+  try {
+    const res = await fetch(`/api/energy?range=${st.er}`), j = await res.json();
+    if (!res.ok) throw new Error(j.error || res.status);
+    st.energy = j; st.energyAt = Date.now(); renderEnergy(); Object.values(st.meters).forEach(renderMeter);
+  } catch (err) { q(st.ecard, "emsg").textContent = "cannot read the energy log: " + err.message; }
+}
+
+function renderEnergy() {
+  const e = st.ecard, r = st.energy; if (!e || !r) return;
+  const short = k => k.replace(/\s*\(.*\)\s*$/, "");
+  const series = r.sources.map((s, i) => ({ key: s.key, kind: s.kind, short: short(s.key), color: E_COLORS[i % E_COLORS.length] }));
+  if (!series.length) { q(e, "emsg").textContent = "no energy recorded yet"; return; }
+  const firstAll = Math.min(...Object.values(r.summary).map(x => x.first));
+  q(e, "ident").textContent = `energy from the power readings, saved in 5-minute totals · log since ${fmtAt(firstAll)}`;
+  q(e, "etiles").innerHTML = series.map(s => tile(esc(s.short) + (s.kind === "gpu" ? "" : " (total)"),
+    fmtKwh(r.today[s.key] ?? 0) + `<span class="sub"> today</span>`,
+    `this month ${fmtKwh(r.month[s.key] ?? 0)}` + (s.kind === "meter" ? costTxt(r.month[s.key], " · ") : ""), null)).join("");
+  if (!q(e, "elog").open) return;
+  const slots = eSlots(r.group, r.range), byKey = Object.fromEntries(r.groups.map(g => [g.key, g.wh]));
+  slots.forEach(sl => { sl.wh = byKey[sl.key] || {}; });
+  q(e, "ettl").textContent = `Energy per ${r.group}`;
+  q(e, "elegend").innerHTML = series.map(s => `<span style="--c:var(${s.color})">${esc(s.short)}</span>`).join("");
+  e.bars.set(slots, series);
+  q(e, "emsg").textContent = `updated ${new Date(st.energyAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` +
+    (st.energy.price ? ` · price ${st.energy.price} ${st.energy.currency}/kWh` : "");
+  q(e, "esum").innerHTML = series.map(s => { const x = r.summary[s.key]; if (!x) return "";
+    return `<span class="badge" title="${x.hours} h of readings in this range">${esc(s.short)}: <b>${fmtKwh(x.kwh)}</b>${s.kind === "meter" ? costTxt(x.kwh, " ") : ""}` +
+      ` · avg ${fmtW(x.avg_w)} · peak ${fmtW(x.max_w)}${x.max_at ? ` (${fmtAt(x.max_at)})` : ""}</span>`; }).join("") +
+    (firstAll > slotTs(slots[0].key) + 60 ? `<span class="badge warn">log started ${fmtAt(firstAll)}; earlier bars are empty</span>` : "");
+  const rows = slots.filter(sl => series.some(s => sl.wh[s.key])).reverse();
+  const meter = series.find(s => s.kind === "meter");
+  q(e, "etable").innerHTML = !rows.length ? "" :
+    `<h3><span>By ${r.group}</span></h3><div class="daily tablewrap"><table><colgroup><col style="width:130px">${series.map(() => "<col>").join("")}${meter && r.price ? "<col>" : ""}</colgroup>` +
+    `<tr><th>${r.group[0].toUpperCase() + r.group.slice(1)}</th>${series.map(s => `<th class="r">${esc(s.short)}</th>`).join("")}${meter && r.price ? `<th class="r">Cost</th>` : ""}</tr>` +
+    rows.map(sl => `<tr><td>${esc(sl.long)}</td>${series.map(s => `<td class="r num">${sl.wh[s.key] ? fmtKwh(sl.wh[s.key] / 1000) : "–"}</td>`).join("")}` +
+      (meter && r.price ? `<td class="r num">${costTxt((sl.wh[meter.key] || 0) / 1000).replace("≈ ", "")}</td>` : "") + `</tr>`).join("") + `</table></div>`;
+}
+setInterval(() => { if (!document.hidden) loadEnergy(); }, 60000);
+
+/* ---------- page tabs: hosts with tab=<Name> in hosts.conf get their own tab; the rest (and power) are "Lab" ---------- */
+const MAIN_TAB = "Lab";
+const tabOf = info => info.tab || MAIN_TAB;
+try { st.tab = decodeURIComponent(location.hash.slice(1)) || localStorage.getItem("sysmon.tab") || MAIN_TAB; } catch (e) { st.tab = MAIN_TAB; }
+function syncTabs() {
+  const hosts = Object.values(st.hosts), nav = document.getElementById("tabs");
+  const names = [...new Set([MAIN_TAB, ...hosts.map(h => tabOf(h.info))])];
+  if (!names.includes(st.tab)) st.tab = MAIN_TAB;
+  nav.hidden = names.length < 2;
+  nav.innerHTML = names.map(n => {
+    const members = hosts.filter(h => tabOf(h.info) === n).concat(n === MAIN_TAB ? Object.values(st.meters) : []);
+    const state = members.some(x => x.info.status === "down") ? "down" : members.some(x => x.info.status !== "up") ? "connecting" : "up";
+    return `<button role="tab" data-tab="${esc(n)}" aria-selected="${n === st.tab}" title="${members.filter(x => x.info.status !== "up").map(x => esc(x.info.label) + ": " + x.info.status).join(", ")}"><span class="dot ${state}"></span>${esc(n)}</button>`;
+  }).join("");
+  hosts.forEach(h => { h.el.hidden = tabOf(h.info) !== st.tab; });
+  document.getElementById("power").hidden = st.tab !== MAIN_TAB;
+}
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b || b.dataset.tab === st.tab) return;
+  st.tab = b.dataset.tab;
+  try { localStorage.setItem("sysmon.tab", st.tab); history.replaceState(null, "", st.tab === MAIN_TAB ? location.pathname : "#" + encodeURIComponent(st.tab)); } catch (err) {}
+  syncTabs(); renderAll(); window.scrollTo(0, 0);
+});
+
 /* ---------- data flow ---------- */
 async function loadState() {
-  const res = await fetch("/api/state"); const hosts = await res.json();
-  for (const x of hosts) {
+  const res = await fetch("/api/state"); const state = await res.json();
+  if (st.boot !== state.boot) {  // server restarted: ids are positional, so rebuild every card
+    Object.values(st.hosts).concat(Object.values(st.meters)).forEach(x => x.el.remove());
+    if (st.ecard) st.ecard.el.remove();
+    st.hosts = {}; st.meters = {}; st.ecard = null; st.boot = state.boot;
+  }
+  for (const x of state.hosts) {
     const { history, last, ...info } = x;
     let h = st.hosts[info.id] || (st.hosts[info.id] = buildHost(info));
     h.info = info; h.history = history; h.last = last;
     setStatus(h); renderHost(h);
   }
+  for (const x of state.meters || []) {
+    const { history, last, ...info } = x;
+    let m = st.meters[info.id] || (st.meters[info.id] = buildMeter(info));
+    m.info = info; m.history = history; m.last = last; m.recv = Date.now();
+    setStatus(m); renderMeter(m);
+  }
+  if (state.energy && !st.ecard) { st.ecard = buildEnergy(); loadEnergy(); }
+  syncTabs();
 }
 function connect() {
   const es = new EventSource("/api/stream"), conn = document.getElementById("conn");
-  es.onopen = () => { conn.textContent = "streaming"; loadState().catch(() => {}); };
-  es.onerror = () => { conn.textContent = "server unreachable – retrying…"; };
-  es.addEventListener("status", e => { const i = JSON.parse(e.data), h = st.hosts[i.id]; if (h) { h.info = i; setStatus(h); } });
+  // Ignore stream events until /api/state has been (re)loaded, so a restarted server never paints old cards.
+  es.onopen = () => { st.ready = false; conn.textContent = "streaming"; loadState().then(() => { st.ready = true; }).catch(() => {}); };
+  es.onerror = () => { st.ready = false; conn.textContent = "server unreachable – retrying…"; };
+  es.addEventListener("status", e => { const i = JSON.parse(e.data), h = st.hosts[i.id] || st.meters[i.id]; if (h && st.ready) { h.info = i; setStatus(h); } });
+  es.addEventListener("power", e => {
+    const { id, s } = JSON.parse(e.data), m = st.meters[id]; if (!m || !st.ready) return;
+    m.last = s; m.recv = Date.now(); m.history.push({ ts: s.ts, power: s.power, load: s.load });  // same fields as the server history
+    const cut = s.ts - KEEP; while (m.history.length && m.history[0].ts < cut) m.history.shift();
+    if (!document.hidden) renderMeter(m);
+  });
   es.addEventListener("sample", e => {
-    const { id, s } = JSON.parse(e.data), h = st.hosts[id]; if (!h) return;
+    const { id, s } = JSON.parse(e.data), h = st.hosts[id]; if (!h || !st.ready) return;
     h.last = s; h.history.push(slim(s));
     const cut = s.ts - KEEP; while (h.history.length && h.history[0].ts < cut) h.history.shift();
-    if (!document.hidden) renderHost(h);
+    if (!document.hidden) { renderHost(h); Object.values(st.meters).forEach(renderMeter); }
   });
 }
 
@@ -333,7 +934,7 @@ function bindSeg(id, attr, key, apply) {
     try { localStorage.setItem("sysmon." + key, st[key]); } catch (err) {} });
   sync();
 }
-const renderAll = () => Object.values(st.hosts).forEach(renderHost);
+const renderAll = () => { Object.values(st.hosts).forEach(h => { renderHost(h); renderTlog(h); }); Object.values(st.meters).forEach(renderMeter); renderEnergy(); };
 bindSeg("range", "r", "range", renderAll);
 bindSeg("sort", "s", "sort", renderAll);
 document.getElementById("theme").addEventListener("click", () => {

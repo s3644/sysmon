@@ -2,3 +2,6 @@ run/
 __pycache__/
 hosts.conf
 sysmon.env
+power.conf
+snmp.conf
+*.secret

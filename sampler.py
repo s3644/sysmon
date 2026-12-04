@@ -87,6 +87,33 @@ def temps():
     return {"cpu": cpu, "nvme": max(nvme) if nvme else None}
 
 
+def cpu_freq():
+    """Clock in GHz: mean and fastest core now, the rated maximum and lowest minimum, and the
+    current cap (highest scaling_max_freq; equals rated when uncapped). cpufreq, else /proc/cpuinfo."""
+    cur, rated, floor, cap, base = [], [], [], [], "/sys/devices/system/cpu"
+    for d in os.listdir(base) if os.path.isdir(base) else []:
+        if d.startswith("cpu") and d[3:].isdigit():
+            f = read(f"{base}/{d}/cpufreq/scaling_cur_freq").strip()
+            if f.isdigit():
+                cur.append(int(f) / 1e6)
+                for name, out in (("cpuinfo_max_freq", rated), ("cpuinfo_min_freq", floor), ("scaling_max_freq", cap)):
+                    v = read(f"{base}/{d}/cpufreq/{name}").strip()
+                    if v.isdigit():
+                        out.append(int(v) / 1e6)
+    if not cur:  # no cpufreq driver (some VMs): x86 still lists "cpu MHz"
+        for line in read("/proc/cpuinfo").splitlines():
+            if line.startswith("cpu MHz"):
+                try:
+                    cur.append(float(line.split(":")[1]) / 1000)
+                except ValueError:
+                    pass
+    if not cur:
+        return None
+    top = lambda xs, f=max: round(f(xs), 2) if xs else None
+    return {"avg": round(sum(cur) / len(cur), 2), "max": round(max(cur), 2),
+            "rated": top(rated), "floor": top(floor, min), "limit": top(cap)}
+
+
 def num(s):
     s = s.strip()
     try:
@@ -96,7 +123,8 @@ def num(s):
 
 
 def gpus():
-    q = "index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,clocks.sm,fan.speed,uuid"
+    q = ("index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit,clocks.sm,fan.speed,uuid,"
+         "power.min_limit,power.max_limit,power.default_limit")
     run = lambda *a: subprocess.run(["nvidia-smi", *a, "--format=csv,noheader,nounits"],
                                     capture_output=True, text=True, errors="replace", timeout=5)
     try:
@@ -107,7 +135,7 @@ def gpus():
     out = []
     for line in r.stdout.strip().splitlines():
         f = [x.strip() for x in line.split(",")]
-        if len(f) < 11:
+        if len(f) < 14:
             continue
         mu, mt = num(f[3]), num(f[4])
         out.append({
@@ -116,6 +144,7 @@ def gpus():
             "mem_total": mt * 2**20 if mt is not None else None,
             "temp": num(f[5]), "power": num(f[6]), "power_limit": num(f[7]),
             "clock": num(f[8]), "fan": num(f[9]), "uuid": f[10], "procs": [],
+            "power_min": num(f[11]), "power_max": num(f[12]), "power_default": num(f[13]),
         })
     by_uuid = {g["uuid"]: g for g in out}
     for line in a.stdout.strip().splitlines():
@@ -243,7 +272,7 @@ def main():
             "host": host, "ts": time.time(), "cpu_model": model, "ncpu": ncpu,
             "uptime": float(read("/proc/uptime").split()[0]),
             "cpu": cp[0], "cores": cp[1:], "load": [float(x) for x in load],
-            "mem": meminfo(), "temp": temps(), "gpus": gpus(),
+            "mem": meminfo(), "temp": temps(), "freq": cpu_freq(), "gpus": gpus(),
             "disk_io": rates(d0, d1, dt), "net_io": rates(n0, n1, dt),
             "procs_cpu": by_cpu, "procs_mem": by_mem, "nproc": len(p1),
         }
