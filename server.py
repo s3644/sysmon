@@ -121,7 +121,16 @@ class Host(Online):
                 raise control.ControlError("Wake-on-LAN is not set up for this host")
             control.wake(self.wake, self.wake_via)
             return "wake packet sent"
-        if action == "sleep":
+        if action == "umount":
+            mount = str(body.get("mount", ""))
+            if self.target.startswith("snmp:"):
+                raise control.ControlError("unmount needs a local or SSH host")
+            # only a mount this machine itself reported as unplugged-but-mounted, never any path a request names
+            gone = [d["mount"] for d in (self.last or {}).get("disks", []) if d.get("gone")]
+            if self.status != "up" or mount not in gone:
+                raise control.ControlError("that drive is not listed as unplugged on this machine")
+            run = lambda pw: control.unmount_gone(self.target, pw, mount)
+        elif action == "sleep":
             if not self.sleep:
                 raise control.ControlError("sleep is not set up for this host")
             run = lambda pw: control.ssh_suspend(self.target, pw)
@@ -497,7 +506,7 @@ def make_handler(hub):
             self.send(code, json.dumps(obj).encode(), "application/json")
 
         def do_POST(self):
-            m = re.fullmatch(r"/api/power/(h\d+)/(wake|off|sleep|cpu|gpu)", self.path)
+            m = re.fullmatch(r"/api/power/(h\d+)/(wake|off|sleep|cpu|gpu|umount)", self.path)
             host = next((h for h in hub.hosts if m and h.id == m[1]), None)
             if host is None:
                 return self.reply(404, {"error": "no such host"})

@@ -95,6 +95,16 @@ def ssh_suspend(target, password):
     return "going to sleep in 3 s"
 
 
+def unmount_gone(target, password, mount):
+    """Lazily unmount a filesystem whose drive was unplugged without unmounting (umount -l)."""
+    if not mount.startswith("/") or mount == "/":
+        raise ValueError(f"not a mount point: {mount!r}")
+    p = sudo_run(target, password, ["umount", "-l", mount])
+    if p.returncode:
+        raise ControlError(_last_line(p))
+    return f"{mount} unmounted"
+
+
 def set_cpu_limit(target, password, khz):
     """Cap every core's clock at khz (0 = no cap: each core's own rated maximum). Lasts until reboot."""
     khz = int(khz)

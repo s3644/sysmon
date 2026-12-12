@@ -171,11 +171,15 @@ def disk_io():
 def disks():
     seen, out = set(), []
     for line in read("/proc/mounts").splitlines():
-        dev, mnt, fs = line.split()[:3]
-        mnt = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), mnt)  # \040 = space etc.
+        dev, mnt, fs = (re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), f)  # \040 = space etc.
+                        for f in line.split()[:3])
         if fs not in REAL_FS or dev in seen or mnt.startswith(("/boot", "/snap", "/var/snap")):
             continue
         seen.add(dev)
+        # unplugged without unmounting: the kernel keeps the mount and statvfs returns old figures
+        if dev.startswith("/dev/") and dev != "/dev/root" and mnt != "/" and not os.path.exists(dev):
+            out.append({"mount": mnt, "device": dev, "gone": True})
+            continue
         try:
             s = os.statvfs(mnt)
         except OSError:
